@@ -16,7 +16,7 @@
     "api/index.py": {
       "maxDuration": 30,
       "includeFiles": "backend/{model.json,model_metrics.json,reference_data.json,crop_params.json,irrigation.py}",
-      "excludeFiles": "{data/**,tests/**,src/**,sql/**,node_modules/**,dist/**,backend/model.joblib,backend/train.py,backend/build_dataset.py,backend/requirements-train.txt,*.md,*.zip}"
+      "excludeFiles": "{.agents/**data/**,tests/**,src/**,sql/**,node_modules/**,dist/**,backend/model.joblib,backend/train.py,backend/build_dataset.py,backend/requirements-train.txt,*.md,*.zip}"
     }
   }
 }
