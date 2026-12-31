@@ -1,10 +1,10 @@
 """FastAPI backend for the Crop Yield and Irrigation Decision-Support System.
 
 Designed for lightweight Vercel Python serverless deployment:
-- Uses ONLY fastapi, pydantic, numpy (no xgboost, scipy, pandas, shap, sklearn, joblib).
+- Uses ONLY fastapi and pydantic (no numpy, xgboost, scipy, pandas, shap, sklearn, joblib).
 - Loads backend/model.json, backend/model_metrics.json, and backend/reference_data.json once.
 - Evaluates XGBoost JSON trees (numeric & categorical splits) and exact path-dependent
-  TreeSHAP contributions in pure Python + NumPy.
+  TreeSHAP contributions in pure Python standard library.
 - Computes FAO-56 water balance via backend/irrigation.py (never derived from predicted yield).
 - Returns proper HTTP status codes (404, 422, 503); never fabricates fallback predictions.
 """
@@ -13,12 +13,12 @@ from __future__ import annotations
 
 import json
 import math
+import struct
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
-import numpy as np
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -53,7 +53,12 @@ VALID_STAGES = {"full_season", "initial", "development", "mid", "late"}
 VALID_METHODS = {"flood", "surface", "furrow", "awd_rice", "sprinkler", "drip"}
 
 
-# --- Lightweight pure-Python / NumPy XGBoost JSON evaluator ---
+# --- Lightweight pure-Python XGBoost JSON evaluator ---
+
+def _f32(val: float) -> float:
+    """Round a Python float to IEEE 754 float32 precision to match XGBoost."""
+    return struct.unpack("f", struct.pack("f", float(val)))[0]
+
 
 def _parse_base_score(raw: Any) -> float:
     """Parse base_score across XGBoost JSON versions (e.g. '2.19358' or '[2.1935802E0]')."""
@@ -89,7 +94,7 @@ class _XGBTree:
         self.feat: list[int] = [int(v) for v in tree_json["split_indices"]]
         raw_cond = tree_json["split_conditions"]
         # Store numeric thresholds & leaf values as float32-rounded floats to match XGBoost
-        self.cond: list[float] = [float(np.float32(v)) for v in raw_cond]
+        self.cond: list[float] = [_f32(v) for v in raw_cond]
         raw_st = tree_json.get("split_type")
         self.is_cat: list[bool] = (
             [int(v) == 1 for v in raw_st] if raw_st is not None else [False] * len(self.left)
@@ -123,11 +128,11 @@ class _XGBTree:
         ev = (cov_l * ev_l + cov_r * ev_r) / denom if denom > 0.0 else 0.5 * (ev_l + ev_r)
         return ev, max(d_l, d_r) + 1
 
-    def _next_child(self, node: int, x: np.ndarray) -> tuple[int, int]:
+    def _next_child(self, node: int, x: list[float]) -> tuple[int, int]:
         """Return (hot_child, cold_child) for sample x at internal node."""
         lc = self.left[node]
         rc = self.right[node]
-        val = float(x[self.feat[node]])
+        val = x[self.feat[node]]
         if math.isnan(val):
             return (lc, rc) if self.default_left[node] else (rc, lc)
         if self.is_cat[node]:
@@ -140,14 +145,14 @@ class _XGBTree:
             return lc, rc
         return rc, lc
 
-    def predict(self, x: np.ndarray) -> float:
+    def predict(self, x: list[float]) -> float:
         node = 0
         left = self.left
         while left[node] != -1:
             node, _ = self._next_child(node, x)
         return self.cond[node]
 
-    def tree_shap(self, x: np.ndarray, phi: np.ndarray) -> None:
+    def tree_shap(self, x: list[float], phi: list[float]) -> None:
         """Add exact path-dependent TreeSHAP contributions (Lundberg Algorithm 2) into phi."""
         cap = self.max_depth + 2
         # Parallel arrays for path entries: feature index, zero frac, one frac, weight
@@ -269,7 +274,7 @@ class _XGBTree:
 
 
 class _XGBJsonModel:
-    """Pure-Python / NumPy evaluator for XGBoost gbtree reg:squarederror JSON models."""
+    """Pure-Python evaluator for XGBoost gbtree reg:squarederror JSON models."""
 
     def __init__(self, model_path: Path) -> None:
         raw = json.loads(model_path.read_text(encoding="utf-8"))
@@ -286,17 +291,17 @@ class _XGBJsonModel:
         self.trees: list[_XGBTree] = [_XGBTree(t) for t in gb["model"]["trees"]]
         self.expected_value: float = self.base_score + sum(t.expected_value for t in self.trees)
 
-    def predict(self, row: np.ndarray) -> float:
-        x = np.asarray(row, dtype=np.float32)
+    def predict(self, row: list[float]) -> float:
+        x = [_f32(v) for v in row]
         total = self.base_score
         for tree in self.trees:
             total += tree.predict(x)
         return float(total)
 
-    def predict_with_contribs(self, row: np.ndarray) -> tuple[float, np.ndarray, float]:
+    def predict_with_contribs(self, row: list[float]) -> tuple[float, list[float], float]:
         """Return (raw_prediction, shap_contributions, base_value)."""
-        x = np.asarray(row, dtype=np.float32)
-        phi = np.zeros(self.num_feature, dtype=np.float64)
+        x = [_f32(v) for v in row]
+        phi = [0.0] * self.num_feature
         total = self.base_score
         for tree in self.trees:
             total += tree.predict(x)
@@ -437,24 +442,24 @@ app.add_middleware(
 )
 
 
-def _encode_row(feature_values: dict[str, Any], art: _Artifacts) -> np.ndarray:
+def _encode_row(feature_values: dict[str, Any], art: _Artifacts) -> list[float]:
     fcols = art.ref["feature_cols"]
     cat_cols = set(art.ref["cat_cols"])
     cat_levels = art.ref["cat_levels"]
 
-    vals = []
+    vals: list[float] = []
     for c in fcols:
         v = feature_values.get(c)
         if c in cat_cols:
             levels = cat_levels[c]
             try:
-                vals.append(float(levels.index(str(v))))
+                vals.append(_f32(levels.index(str(v))))
             except ValueError:
                 vals.append(-1.0)
         else:
-            vals.append(float(v) if v is not None else float("nan"))
+            vals.append(_f32(v) if v is not None else math.nan)
 
-    return np.array(vals, dtype=np.float32)
+    return vals
 
 
 def _assess_risk(
