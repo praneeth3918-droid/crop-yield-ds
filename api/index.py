@@ -1,9 +1,10 @@
 """FastAPI backend for the Crop Yield and Irrigation Decision-Support System.
 
 Designed for lightweight Vercel Python serverless deployment:
-- Uses ONLY fastapi, pydantic, numpy, xgboost-cpu (no pandas, shap, sklearn, joblib).
+- Uses ONLY fastapi, pydantic, numpy (no xgboost, scipy, pandas, shap, sklearn, joblib).
 - Loads backend/model.json, backend/model_metrics.json, and backend/reference_data.json once.
-- Computes exact TreeSHAP contributions via XGBoost native pred_contribs=True.
+- Evaluates XGBoost JSON trees (numeric & categorical splits) and exact path-dependent
+  TreeSHAP contributions in pure Python + NumPy.
 - Computes FAO-56 water balance via backend/irrigation.py (never derived from predicted yield).
 - Returns proper HTTP status codes (404, 422, 503); never fabricates fallback predictions.
 """
@@ -11,13 +12,13 @@ Designed for lightweight Vercel Python serverless deployment:
 from __future__ import annotations
 
 import json
+import math
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
-import xgboost as xgb
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -52,9 +53,260 @@ VALID_STAGES = {"full_season", "initial", "development", "mid", "late"}
 VALID_METHODS = {"flood", "surface", "furrow", "awd_rice", "sprinkler", "drip"}
 
 
+# --- Lightweight pure-Python / NumPy XGBoost JSON evaluator ---
+
+def _parse_base_score(raw: Any) -> float:
+    """Parse base_score across XGBoost JSON versions (e.g. '2.19358' or '[2.1935802E0]')."""
+    if isinstance(raw, (int, float)):
+        return float(raw)
+    if isinstance(raw, (list, tuple)):
+        return float(raw[0])
+    s = str(raw).strip()
+    if s.startswith("[") and s.endswith("]"):
+        s = s[1:-1].split(",")[0].strip()
+    return float(s)
+
+
+class _XGBTree:
+    """Single XGBoost decision tree parsed from model.json."""
+
+    __slots__ = (
+        "left",
+        "right",
+        "feat",
+        "cond",
+        "is_cat",
+        "default_left",
+        "cover",
+        "cat_sets",
+        "expected_value",
+        "max_depth",
+    )
+
+    def __init__(self, tree_json: dict[str, Any]) -> None:
+        self.left: list[int] = [int(v) for v in tree_json["left_children"]]
+        self.right: list[int] = [int(v) for v in tree_json["right_children"]]
+        self.feat: list[int] = [int(v) for v in tree_json["split_indices"]]
+        raw_cond = tree_json["split_conditions"]
+        # Store numeric thresholds & leaf values as float32-rounded floats to match XGBoost
+        self.cond: list[float] = [float(np.float32(v)) for v in raw_cond]
+        raw_st = tree_json.get("split_type")
+        self.is_cat: list[bool] = (
+            [int(v) == 1 for v in raw_st] if raw_st is not None else [False] * len(self.left)
+        )
+        self.default_left: list[bool] = [int(v) == 1 for v in tree_json["default_left"]]
+        self.cover: list[float] = [float(v) for v in tree_json["sum_hessian"]]
+
+        # Build node_idx -> frozenset(category_codes) for partition-based categorical splits
+        cat_sets: dict[int, frozenset[int]] = {}
+        cat_nodes = tree_json.get("categories_nodes") or []
+        cat_segs = tree_json.get("categories_segments") or []
+        cat_sizes = tree_json.get("categories_sizes") or []
+        cats = tree_json.get("categories") or []
+        for nid, seg, sz in zip(cat_nodes, cat_segs, cat_sizes):
+            cat_sets[int(nid)] = frozenset(int(c) for c in cats[int(seg):int(seg) + int(sz)])
+        self.cat_sets = cat_sets
+
+        # Precompute expected leaf value and max depth for exact TreeSHAP path buffer sizing
+        self.expected_value, self.max_depth = self._compute_tree_stats(0)
+
+    def _compute_tree_stats(self, node: int) -> tuple[float, int]:
+        lc = self.left[node]
+        if lc == -1:
+            return self.cond[node], 0
+        rc = self.right[node]
+        ev_l, d_l = self._compute_tree_stats(lc)
+        ev_r, d_r = self._compute_tree_stats(rc)
+        cov_l = self.cover[lc]
+        cov_r = self.cover[rc]
+        denom = cov_l + cov_r
+        ev = (cov_l * ev_l + cov_r * ev_r) / denom if denom > 0.0 else 0.5 * (ev_l + ev_r)
+        return ev, max(d_l, d_r) + 1
+
+    def _next_child(self, node: int, x: np.ndarray) -> tuple[int, int]:
+        """Return (hot_child, cold_child) for sample x at internal node."""
+        lc = self.left[node]
+        rc = self.right[node]
+        val = float(x[self.feat[node]])
+        if math.isnan(val):
+            return (lc, rc) if self.default_left[node] else (rc, lc)
+        if self.is_cat[node]:
+            # In XGBoost JSON categorical splits, set members route RIGHT; non-members route LEFT.
+            cset = self.cat_sets.get(node)
+            if cset is not None and math.isfinite(val) and val.is_integer() and int(val) in cset:
+                return rc, lc
+            return lc, rc
+        if val < self.cond[node]:
+            return lc, rc
+        return rc, lc
+
+    def predict(self, x: np.ndarray) -> float:
+        node = 0
+        left = self.left
+        while left[node] != -1:
+            node, _ = self._next_child(node, x)
+        return self.cond[node]
+
+    def tree_shap(self, x: np.ndarray, phi: np.ndarray) -> None:
+        """Add exact path-dependent TreeSHAP contributions (Lundberg Algorithm 2) into phi."""
+        cap = self.max_depth + 2
+        # Parallel arrays for path entries: feature index, zero frac, one frac, weight
+        p_d = [0] * cap
+        p_z = [0.0] * cap
+        p_o = [0.0] * cap
+        p_w = [0.0] * cap
+
+        left = self.left
+        feat = self.feat
+        cover = self.cover
+        cond = self.cond
+        next_child = self._next_child
+
+        def extend_path(depth: int, pz: float, po: float, pi: int) -> int:
+            l = depth
+            p_d[l] = pi
+            p_z[l] = pz
+            p_o[l] = po
+            p_w[l] = 1.0 if l == 0 else 0.0
+            for i in range(l - 1, -1, -1):
+                p_w[i + 1] += po * p_w[i] * (i + 1) / (l + 1)
+                p_w[i] = pz * p_w[i] * (l - i) / (l + 1)
+            return l + 1
+
+        def unwind_path(depth: int, idx: int) -> None:
+            l = depth - 1
+            n = p_w[l]
+            one = p_o[idx]
+            zero = p_z[idx]
+            for j in range(l - 1, -1, -1):
+                if one != 0.0:
+                    t = p_w[j]
+                    p_w[j] = n * (l + 1) / ((j + 1) * one)
+                    n = t - p_w[j] * zero * (l - j) / (l + 1)
+                else:
+                    p_w[j] = (p_w[j] * (l + 1)) / (zero * (l - j))
+            for j in range(idx, l):
+                p_d[j] = p_d[j + 1]
+                p_z[j] = p_z[j + 1]
+                p_o[j] = p_o[j + 1]
+
+        def unwound_path_sum(depth: int, idx: int) -> float:
+            l = depth - 1
+            one = p_o[idx]
+            zero = p_z[idx]
+            n = p_w[l]
+            total = 0.0
+            if one != 0.0:
+                for j in range(l - 1, -1, -1):
+                    t = n / ((j + 1) * one)
+                    total += t
+                    n = p_w[j] - t * zero * (l - j)
+            else:
+                for j in range(l - 1, -1, -1):
+                    total += p_w[j] / (zero * (l - j))
+            return total * (l + 1)
+
+        def recurse(node: int, unique_depth: int, parent_z: float, parent_o: float, parent_feat: int) -> None:
+            depth = extend_path(unique_depth, parent_z, parent_o, parent_feat)
+            if left[node] == -1:
+                leaf_val = cond[node]
+                for i in range(1, depth):
+                    w = unwound_path_sum(depth, i)
+                    phi[p_d[i]] += w * (p_o[i] - p_z[i]) * leaf_val
+                return
+
+            fidx = feat[node]
+            hot, cold = next_child(node, x)
+            r_j = cover[node]
+            if r_j <= 0.0:
+                return
+            r_hot = cover[hot]
+            r_cold = cover[cold]
+
+            in_z = 1.0
+            in_o = 1.0
+            saved_d = list(p_d[:depth])
+            saved_z = list(p_z[:depth])
+            saved_o = list(p_o[:depth])
+            saved_w = list(p_w[:depth])
+
+            # Check if splitting on a feature already on the path
+            k = 1
+            while k < depth:
+                if p_d[k] == fidx:
+                    in_z = p_z[k]
+                    in_o = p_o[k]
+                    unwind_path(depth, k)
+                    depth -= 1
+                    break
+                k += 1
+
+            # Save post-unwind path state before first recursive call
+            post_d = p_d[:depth]
+            post_z = p_z[:depth]
+            post_o = p_o[:depth]
+            post_w = p_w[:depth]
+
+            recurse(hot, depth, in_z * r_hot / r_j, in_o, fidx)
+
+            # Restore post-unwind path state for cold branch
+            p_d[:depth] = post_d
+            p_z[:depth] = post_z
+            p_o[:depth] = post_o
+            p_w[:depth] = post_w
+
+            recurse(cold, depth, in_z * r_cold / r_j, 0.0, fidx)
+
+            # Restore caller's path state (depth may have changed if unwound)
+            orig_depth = len(saved_d)
+            p_d[:orig_depth] = saved_d
+            p_z[:orig_depth] = saved_z
+            p_o[:orig_depth] = saved_o
+            p_w[:orig_depth] = saved_w
+
+        # Start at root with sentinel parent_feat=-1
+        recurse(0, 0, 1.0, 1.0, -1)
+
+
+class _XGBJsonModel:
+    """Pure-Python / NumPy evaluator for XGBoost gbtree reg:squarederror JSON models."""
+
+    def __init__(self, model_path: Path) -> None:
+        raw = json.loads(model_path.read_text(encoding="utf-8"))
+        learner = raw["learner"]
+        obj_name = learner.get("objective", {}).get("name", "reg:squarederror")
+        if obj_name != "reg:squarederror":
+            raise ValueError(f"Unsupported XGBoost objective for lightweight evaluator: {obj_name}")
+        lmp = learner["learner_model_param"]
+        self.base_score: float = _parse_base_score(lmp["base_score"])
+        self.num_feature: int = int(lmp["num_feature"])
+        gb = learner["gradient_booster"]
+        if gb.get("name") != "gbtree":
+            raise ValueError(f"Unsupported gradient booster: {gb.get('name')}")
+        self.trees: list[_XGBTree] = [_XGBTree(t) for t in gb["model"]["trees"]]
+        self.expected_value: float = self.base_score + sum(t.expected_value for t in self.trees)
+
+    def predict(self, row: np.ndarray) -> float:
+        x = np.asarray(row, dtype=np.float32)
+        total = self.base_score
+        for tree in self.trees:
+            total += tree.predict(x)
+        return float(total)
+
+    def predict_with_contribs(self, row: np.ndarray) -> tuple[float, np.ndarray, float]:
+        """Return (raw_prediction, shap_contributions, base_value)."""
+        x = np.asarray(row, dtype=np.float32)
+        phi = np.zeros(self.num_feature, dtype=np.float64)
+        total = self.base_score
+        for tree in self.trees:
+            total += tree.predict(x)
+            tree.tree_shap(x, phi)
+        return float(total), phi, float(self.expected_value)
+
+
 @dataclass
 class _Artifacts:
-    booster: xgb.Booster
+    model: _XGBJsonModel
     metrics: dict[str, Any]
     ref: dict[str, Any]
     q_by_crop: dict[str, float]
@@ -81,15 +333,14 @@ def load_artifacts() -> _Artifacts:
             detail=f"Model artifacts unavailable ({', '.join(missing)}). Run backend/train.py first.",
         )
     try:
-        booster = xgb.Booster()
-        booster.load_model(str(MODEL_PATH))
+        model = _XGBJsonModel(MODEL_PATH)
         metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
         ref = json.loads(REF_PATH.read_text(encoding="utf-8"))
         conformal = metrics["conformal"]
         q_by_crop = {c: float(info["q_90"]) for c, info in conformal["by_crop"].items()}
         q_global = float(conformal["global_q_90"])
         art = _Artifacts(
-            booster=booster,
+            model=model,
             metrics=metrics,
             ref=ref,
             q_by_crop=q_by_crop,
@@ -186,9 +437,8 @@ app.add_middleware(
 )
 
 
-def _encode_row(feature_values: dict[str, Any], art: _Artifacts) -> xgb.DMatrix:
+def _encode_row(feature_values: dict[str, Any], art: _Artifacts) -> np.ndarray:
     fcols = art.ref["feature_cols"]
-    ftypes = art.ref["feature_types"]
     cat_cols = set(art.ref["cat_cols"])
     cat_levels = art.ref["cat_levels"]
 
@@ -204,8 +454,7 @@ def _encode_row(feature_values: dict[str, Any], art: _Artifacts) -> xgb.DMatrix:
         else:
             vals.append(float(v) if v is not None else float("nan"))
 
-    mat = np.array([vals], dtype=np.float32)
-    return xgb.DMatrix(mat, feature_names=fcols, feature_types=ftypes, enable_categorical=True)
+    return np.array(vals, dtype=np.float32)
 
 
 def _assess_risk(
@@ -375,13 +624,10 @@ def _run_prediction(req: PredictRequest, art: _Artifacts) -> dict[str, Any]:
         "prev_3yr_std_yield": float(lag_info["prev_3yr_std_yield"]),
     }
 
-    # Predict yield & exact TreeSHAP contributions via native XGBoost pred_contribs
-    dmat = _encode_row(features, art)
-    raw_pred = float(art.booster.predict(dmat)[0])
+    # Predict yield & exact TreeSHAP contributions using pure-Python JSON tree evaluator
+    row = _encode_row(features, art)
+    raw_pred, contribs, base_value = art.model.predict_with_contribs(row)
     pred_yield = max(0.0, raw_pred)
-
-    contribs = art.booster.predict(dmat, pred_contribs=True)[0]
-    base_value = float(contribs[-1])
     fcols = art.ref["feature_cols"]
     flabels = art.ref["feature_labels"]
 
@@ -463,7 +709,7 @@ def _run_prediction(req: PredictRequest, art: _Artifacts) -> dict[str, Any]:
         },
         "irrigation": irrigation,
         "explainability": {
-            "method": "XGBoost native pred_contribs (exact TreeSHAP)",
+            "method": "Exact TreeSHAP (pure-Python evaluator on model.json)",
             "base_value_t_ha": round(base_value, 4),
             "raw_model_output_t_ha": round(raw_pred, 4),
             "contributions": shap_list,
