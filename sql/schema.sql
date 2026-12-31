@@ -24,6 +24,10 @@ create index if not exists idx_predictions_user_created
 
 alter table public.predictions enable row level security;
 
+-- Role-level table grants (RLS policies below still restrict rows to auth.uid() = user_id)
+grant usage on schema public to authenticated;
+grant select, insert, delete on table public.predictions to authenticated;
+
 -- Users can read only their own saved forecasts
 drop policy if exists "Users can view own predictions" on public.predictions;
 create policy "Users can view own predictions"
