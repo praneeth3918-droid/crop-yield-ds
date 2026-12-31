@@ -2,6 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import { Info, X } from 'lucide-react';
 import { signInWithEmail, signUpWithEmail } from '../lib/supabase';
 
+function formatAuthError(err) {
+  const code = String(err?.code || '').toLowerCase();
+  const msg = String(err?.message || '');
+  const lower = msg.toLowerCase();
+  if (
+    code === 'over_email_send_rate_limit' ||
+    lower.includes('email rate limit exceeded') ||
+    lower.includes('rate limit')
+  ) {
+    return 'Too many auth emails sent recently. Wait a bit before retrying, or sign in with an existing confirmed account.';
+  }
+  return msg || 'Authentication failed. Try again.';
+}
+
 export default function AuthModal({ open, onClose, isSupabaseConfigured, onSuccess }) {
   const dialogRef = useRef(null);
   const [mode, setMode] = useState('login');
@@ -45,7 +59,7 @@ export default function AuthModal({ open, onClose, isSupabaseConfigured, onSucce
       const fn = mode === 'login' ? signInWithEmail : signUpWithEmail;
       const { data, error: authErr } = await fn(email.trim(), password);
       if (authErr) {
-        setError(authErr.message);
+        setError(formatAuthError(authErr));
       } else if (mode === 'signup' && !data?.session) {
         setNotice('Account created. Check your email inbox to confirm your address before signing in.');
       } else {
@@ -54,7 +68,7 @@ export default function AuthModal({ open, onClose, isSupabaseConfigured, onSucce
         onClose();
       }
     } catch (err) {
-      setError(err.message || 'Authentication failed. Try again.');
+      setError(formatAuthError(err));
     } finally {
       setSubmitting(false);
     }
