@@ -11,7 +11,10 @@ function formatAuthError(err) {
     lower.includes('email rate limit exceeded') ||
     lower.includes('rate limit')
   ) {
-    return 'Too many auth emails sent recently. Wait a bit before retrying, or sign in with an existing confirmed account.';
+    return 'Too many auth emails sent recently. Please wait a bit before retrying, or sign in if you already have an account.';
+  }
+  if (code === 'email_address_invalid' || (lower.includes('email address') && lower.includes('invalid'))) {
+    return 'Please enter a valid email address from a real domain (test domains like example.com are rejected).';
   }
   return msg || 'Authentication failed. Try again.';
 }
@@ -48,6 +51,7 @@ export default function AuthModal({ open, onClose, isSupabaseConfigured, onSucce
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setError('');
     setNotice('');
     if (!email.trim() || password.length < 6) {
@@ -132,7 +136,8 @@ export default function AuthModal({ open, onClose, isSupabaseConfigured, onSucce
             <div className="grid grid-cols-2 gap-1.5 p-1 surface-inset">
               <button
                 type="button"
-                className="min-h-[34px] rounded-[4px] text-sm font-medium cursor-pointer transition-colors duration-150"
+                disabled={submitting}
+                className="min-h-[34px] rounded-[4px] text-sm font-medium cursor-pointer transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed"
                 style={{
                   backgroundColor: mode === 'login' ? 'var(--color-paper-2)' : 'transparent',
                   color: mode === 'login' ? 'var(--color-ink)' : 'var(--color-muted)',
@@ -144,7 +149,8 @@ export default function AuthModal({ open, onClose, isSupabaseConfigured, onSucce
               </button>
               <button
                 type="button"
-                className="min-h-[34px] rounded-[4px] text-sm font-medium cursor-pointer transition-colors duration-150"
+                disabled={submitting}
+                className="min-h-[34px] rounded-[4px] text-sm font-medium cursor-pointer transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed"
                 style={{
                   backgroundColor: mode === 'signup' ? 'var(--color-paper-2)' : 'transparent',
                   color: mode === 'signup' ? 'var(--color-ink)' : 'var(--color-muted)',
