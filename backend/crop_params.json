@@ -1,0 +1,171 @@
+{
+  "version": "1.0.0",
+  "citations": {
+    "fao56": "Allen, R.G., Pereira, L.S., Raes, D., & Smith, M. (1998). Crop evapotranspiration: Guidelines for computing crop water requirements. FAO Irrigation and Drainage Paper 56, Rome.",
+    "fao25": "Dastane, N.G. (1974). Effective rainfall in irrigated agriculture. FAO Irrigation and Drainage Paper 25, Rome.",
+    "fao24": "Doorenbos, J., & Pruitt, W.O. (1977). Guidelines for predicting crop water requirements. FAO Irrigation and Drainage Paper 24, Rome.",
+    "usda_scs": "USDA-SCS (1970). Irrigation Water Requirements. Technical Release No. 21, Soil Conservation Service."
+  },
+  "default_elevation_m": 400.0,
+  "elevation_note": "Approximate Deccan Plateau elevation (m AMSL) used for psychrometric constant gamma when site elevation is not supplied (FAO-56 Eq. 7-8).",
+  "crops": {
+    "Rice": {
+      "is_paddy": true,
+      "base_temp_c": 10.0,
+      "kc": {
+        "initial": 1.05,
+        "development": 1.12,
+        "mid": 1.20,
+        "late": 0.90
+      },
+      "kc_citation": "FAO-56 Table 12 (Rice, paddy): Kc_ini = 1.05, Kc_mid = 1.20, Kc_end = 0.90-0.60 (0.90 used pre-drainage; Kc_dev interpolated 1.12).",
+      "stage_lengths_days": {
+        "initial": 30,
+        "development": 30,
+        "mid": 60,
+        "late": 30
+      },
+      "stage_lengths_citation": "FAO-56 Table 11 (Rice, paddy, 150-day tropical/sub-tropical reference).",
+      "root_depth_m": 0.50,
+      "depletion_fraction_p": 0.20,
+      "root_depletion_citation": "FAO-56 Table 22 (Rice: root depth 0.5-1.0 m, p = 0.20 for paddy).",
+      "paddy_params": {
+        "land_prep_puddling_mm": 150.0,
+        "standing_ponding_mm": 50.0,
+        "ponding_stages": ["initial", "development", "mid"],
+        "percolation_mm_day_by_texture": {
+          "Clay": 2.0,
+          "Silty Clay": 2.2,
+          "Sandy Clay": 2.8,
+          "Clay Loam": 3.0,
+          "Silty Clay Loam": 3.0,
+          "Sandy Clay Loam": 4.5,
+          "Loam": 5.0,
+          "Silt Loam": 4.0,
+          "Sandy Loam": 7.0,
+          "Loamy Sand": 10.0,
+          "Sand": 15.0
+        },
+        "default_percolation_mm_day": 3.5,
+        "paddy_citation": "FAO Paper 24 / IRRI Water Management Guidelines: land prep/saturation 150 mm, standing water 50 mm, deep percolation 2-5 mm/day on heavy-to-medium Deccan soils."
+      },
+      "season_stage_weights": {
+        "full_season": ["initial", "development", "mid", "late"],
+        "initial": ["initial", "development", "mid", "late"],
+        "development": ["development", "mid", "late"],
+        "mid": ["mid", "late"],
+        "late": ["late"]
+      },
+      "recommended_interval_days_by_method": {
+        "surface": 5,
+        "flood": 5,
+        "furrow": 5,
+        "awd_rice": 7,
+        "sprinkler": 4,
+        "drip": 2
+      }
+    },
+    "Maize": {
+      "is_paddy": false,
+      "base_temp_c": 10.0,
+      "kc": {
+        "initial": 0.30,
+        "development": 0.75,
+        "mid": 1.20,
+        "late": 0.60
+      },
+      "kc_citation": "FAO-56 Table 12 (Maize, field grain): Kc_ini = 0.30, Kc_mid = 1.20, Kc_end = 0.60 (dry grain harvest at 0.35-0.60; 0.60 conservative).",
+      "stage_lengths_days": {
+        "initial": 20,
+        "development": 35,
+        "mid": 40,
+        "late": 30
+      },
+      "stage_lengths_citation": "FAO-56 Table 11 (Maize grain, 125-day tropical/arid India cycle).",
+      "root_depth_m": 1.00,
+      "depletion_fraction_p": 0.55,
+      "root_depletion_citation": "FAO-56 Table 22 (Maize: effective root depth 1.0-1.7 m, 1.0 m conservative for shallow Deccan soils; p = 0.55).",
+      "season_stage_weights": {
+        "full_season": ["initial", "development", "mid", "late"],
+        "initial": ["initial", "development", "mid", "late"],
+        "development": ["development", "mid", "late"],
+        "mid": ["mid", "late"],
+        "late": ["late"]
+      },
+      "recommended_interval_days_by_method": {
+        "surface": 10,
+        "flood": 10,
+        "furrow": 9,
+        "sprinkler": 6,
+        "drip": 2
+      }
+    },
+    "Cotton": {
+      "is_paddy": false,
+      "base_temp_c": 12.0,
+      "kc": {
+        "initial": 0.35,
+        "development": 0.75,
+        "mid": 1.15,
+        "late": 0.70
+      },
+      "kc_citation": "FAO-56 Table 12 (Cotton): Kc_ini = 0.35, Kc_mid = 1.15-1.20, Kc_end = 0.70-0.50 (mid 1.15, late 0.70).",
+      "stage_lengths_days": {
+        "initial": 30,
+        "development": 50,
+        "mid": 55,
+        "late": 45
+      },
+      "stage_lengths_citation": "FAO-56 Table 11 (Cotton, 180-day cycle adapted to South-Central India Kharif).",
+      "root_depth_m": 1.20,
+      "depletion_fraction_p": 0.65,
+      "root_depletion_citation": "FAO-56 Table 22 (Cotton: effective root depth 1.0-1.7 m, 1.2 m Deccan Vertisol representative; p = 0.65).",
+      "season_stage_weights": {
+        "full_season": ["initial", "development", "mid", "late"],
+        "initial": ["initial", "development", "mid", "late"],
+        "development": ["development", "mid", "late"],
+        "mid": ["mid", "late"],
+        "late": ["late"]
+      },
+      "recommended_interval_days_by_method": {
+        "surface": 12,
+        "flood": 12,
+        "furrow": 10,
+        "sprinkler": 7,
+        "drip": 3
+      }
+    }
+  },
+  "irrigation_methods": {
+    "flood": {
+      "label": "Flood / Basin",
+      "efficiency": 0.55,
+      "notes": "Typical open-field basin/flood application efficiency (50-60%, FAO Annex I / Brouwer et al. 1989)."
+    },
+    "surface": {
+      "label": "Surface Canal",
+      "efficiency": 0.60,
+      "notes": "Standard lined/managed surface irrigation efficiency (60%, FAO Irrigation Water Management Manual 4)."
+    },
+    "furrow": {
+      "label": "Furrow",
+      "efficiency": 0.65,
+      "notes": "Well-managed furrow irrigation efficiency (60-70%, FAO Irrigation Water Management Manual 4)."
+    },
+    "awd_rice": {
+      "label": "Alternate Wetting & Drying (AWD)",
+      "efficiency": 0.72,
+      "notes": "Water-saving rice irrigation (IRRI AWD practice); reduces percolation and ponding losses by ~25%."
+    },
+    "sprinkler": {
+      "label": "Sprinkler",
+      "efficiency": 0.75,
+      "notes": "Pressurized sprinkler efficiency (75%, FAO Annex I / Brouwer et al. 1989)."
+    },
+    "drip": {
+      "label": "Drip / Micro",
+      "efficiency": 0.90,
+      "notes": "High-efficiency localized drip irrigation (90%, FAO Annex I / Brouwer et al. 1989)."
+    }
+  }
+}

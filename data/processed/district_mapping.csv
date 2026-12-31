@@ -1,0 +1,127 @@
+raw_state,raw_district,parent_state,parent_district,status
+Andhra Pradesh,Alluri Sitharama Raju,Andhra Pradesh,Vishakhapatnam,split_2022_from_Visakhapatnam_majority
+Andhra Pradesh,Anakapalli,Andhra Pradesh,Vishakhapatnam,split_2022_from_Visakhapatnam
+Andhra Pradesh,Ananthapuramu,Andhra Pradesh,Anantapur,renamed_spelling
+Andhra Pradesh,Annamayya,Andhra Pradesh,Cuddapah,split_2022_from_Kadapa
+Andhra Pradesh,Bapatla,Andhra Pradesh,Guntur,split_2022_from_Guntur_majority
+Andhra Pradesh,Chittoor,Andhra Pradesh,Chittoor,unchanged
+Andhra Pradesh,Dr. B.R. Ambedkar Konaseema,Andhra Pradesh,East Godavari,split_2022_from_EastGodavari
+Andhra Pradesh,East Godavari,Andhra Pradesh,East Godavari,unchanged
+Andhra Pradesh,Eluru,Andhra Pradesh,West Godavari,split_2022_from_WestGodavari
+Andhra Pradesh,Guntur,Andhra Pradesh,Guntur,unchanged
+Andhra Pradesh,Kakinada,Andhra Pradesh,East Godavari,split_2022_from_EastGodavari
+Andhra Pradesh,Krishna,Andhra Pradesh,Krishna,unchanged
+Andhra Pradesh,Kurnool,Andhra Pradesh,Kurnool,unchanged
+Andhra Pradesh,Nandyal,Andhra Pradesh,Kurnool,split_2022_from_Kurnool
+Andhra Pradesh,Ntr,Andhra Pradesh,Krishna,split_2022_from_Krishna
+Andhra Pradesh,Palnadu,Andhra Pradesh,Guntur,split_2022_from_Guntur
+Andhra Pradesh,Parvathipuram Manyam,Andhra Pradesh,Vizianagaram,split_2022_from_Vizianagaram
+Andhra Pradesh,Prakasam,Andhra Pradesh,Prakasam,unchanged
+Andhra Pradesh,Sri Potti Sriramulu Nellore,Andhra Pradesh,Nellore,renamed
+Andhra Pradesh,Sri Sathya Sai,Andhra Pradesh,Anantapur,split_2022_from_Anantapur
+Andhra Pradesh,Srikakulam,Andhra Pradesh,Srikakulam,unchanged
+Andhra Pradesh,Tirupati,Andhra Pradesh,Chittoor,split_2022_from_Chittoor
+Andhra Pradesh,Visakhapatnam,Andhra Pradesh,Vishakhapatnam,renamed_spelling
+Andhra Pradesh,Vizianagaram,Andhra Pradesh,Vizianagaram,unchanged
+Andhra Pradesh,West Godavari,Andhra Pradesh,West Godavari,unchanged
+Andhra Pradesh,Y.S.R. Kadapa,Andhra Pradesh,Cuddapah,renamed
+Karnataka,Bagalkote,Karnataka,Bagalkot,renamed_spelling
+Karnataka,Ballari,Karnataka,Bellary,renamed
+Karnataka,Belagavi,Karnataka,Belgaum,renamed
+Karnataka,Bengaluru Rural,Karnataka,Bangalore Rural,renamed
+Karnataka,Bengaluru South,Karnataka,Bangalore Rural,split_2007_from_BangaloreRural
+Karnataka,Bengaluru Urban,Karnataka,Bangalore Urban,renamed
+Karnataka,Bidar,Karnataka,Bidar,unchanged
+Karnataka,Chamarajanagar,Karnataka,Chamrajnagar,renamed_spelling
+Karnataka,Chikkaballapura,Karnataka,Kolar,split_2007_from_Kolar
+Karnataka,Chikkamagaluru,Karnataka,Chikmagalur,renamed_spelling
+Karnataka,Chitradurga,Karnataka,Chitradurga,unchanged
+Karnataka,Dakshina Kannada,Karnataka,Dakshin Kannad,renamed_spelling
+Karnataka,Davanagere,Karnataka,Davanagere,unchanged
+Karnataka,Dharwad,Karnataka,Dharwad,unchanged
+Karnataka,Gadag,Karnataka,Gadag,unchanged
+Karnataka,Hassan,Karnataka,Hassan,unchanged
+Karnataka,Haveri,Karnataka,Haveri,unchanged
+Karnataka,Kalaburagi,Karnataka,Gulbarga,renamed
+Karnataka,Kodagu,Karnataka,Kodagu,unchanged
+Karnataka,Kolar,Karnataka,Kolar,unchanged
+Karnataka,Koppal,Karnataka,Koppal,unchanged
+Karnataka,Mandya,Karnataka,Mandya,unchanged
+Karnataka,Mysuru,Karnataka,Mysore,renamed
+Karnataka,Raichur,Karnataka,Raichur,unchanged
+Karnataka,Shivamogga,Karnataka,Shimoga,renamed
+Karnataka,Tumakuru,Karnataka,Tumkur,renamed
+Karnataka,Udupi,Karnataka,Udupi,unchanged
+Karnataka,Uttara Kannada,Karnataka,Uttar Kannand,renamed_spelling
+Karnataka,Vijayanagara,Karnataka,Bellary,split_2021_from_Bellary
+Karnataka,Vijayapura,Karnataka,Bijapur,renamed
+Karnataka,Yadgir,Karnataka,Gulbarga,split_2009_from_Gulbarga
+Maharashtra,Ahilyanagar,Maharashtra,Ahmednagar,renamed_2024
+Maharashtra,Akola,Maharashtra,Akola,unchanged
+Maharashtra,Amravati,Maharashtra,Amravati,unchanged
+Maharashtra,Beed,Maharashtra,Bid,renamed_spelling
+Maharashtra,Bhandara,Maharashtra,Bhandara,unchanged
+Maharashtra,Buldhana,Maharashtra,Buldana,renamed_spelling
+Maharashtra,Chandrapur,Maharashtra,Chandrapur,unchanged
+Maharashtra,Chhatrapati Sambhajinagar,Maharashtra,Aurangabad,renamed_2023
+Maharashtra,Dharashiv,Maharashtra,Osmanabad,renamed_2023
+Maharashtra,Dhule,Maharashtra,Dhule,unchanged
+Maharashtra,Gadchiroli,Maharashtra,Garhchiroli,renamed_spelling
+Maharashtra,Gondia,Maharashtra,Gondiya,renamed_spelling
+Maharashtra,Hingoli,Maharashtra,Hingoli,unchanged
+Maharashtra,Jalgaon,Maharashtra,Jalgaon,unchanged
+Maharashtra,Jalna,Maharashtra,Jalna,unchanged
+Maharashtra,Kolhapur,Maharashtra,Kolhapur,unchanged
+Maharashtra,Latur,Maharashtra,Latur,unchanged
+Maharashtra,Mumbai,,,dropped_urban
+Maharashtra,Mumbai Suburban,,,dropped_urban
+Maharashtra,Nagpur,Maharashtra,Nagpur,unchanged
+Maharashtra,Nanded,Maharashtra,Nanded,unchanged
+Maharashtra,Nandurbar,Maharashtra,Nandurbar,unchanged
+Maharashtra,Nashik,Maharashtra,Nashik,unchanged
+Maharashtra,Palghar,Maharashtra,Thane,split_2014_from_Thane
+Maharashtra,Parbhani,Maharashtra,Parbhani,unchanged
+Maharashtra,Pune,Maharashtra,Pune,unchanged
+Maharashtra,Raigad,Maharashtra,Raigarh,renamed_spelling
+Maharashtra,Ratnagiri,Maharashtra,Ratnagiri,unchanged
+Maharashtra,Sangli,Maharashtra,Sangli,unchanged
+Maharashtra,Satara,Maharashtra,Satara,unchanged
+Maharashtra,Sindhudurg,Maharashtra,Sindhudurg,unchanged
+Maharashtra,Solapur,Maharashtra,Solapur,unchanged
+Maharashtra,Thane,Maharashtra,Thane,unchanged
+Maharashtra,Wardha,Maharashtra,Wardha,unchanged
+Maharashtra,Washim,Maharashtra,Washim,unchanged
+Maharashtra,Yavatmal,Maharashtra,Yavatmal,unchanged
+Telangana,Adilabad,Telangana,Adilabad,unchanged
+Telangana,Bhadradri Kothagudem,Telangana,Khammam,split_2016_from_Khammam
+Telangana,Hanumakonda,Telangana,Warangal,split_2016_from_Warangal
+Telangana,Hyderabad,,,dropped_urban
+Telangana,Jagitial,Telangana,Karimnagar,split_2016_from_Karimnagar
+Telangana,Jangoan,Telangana,Warangal,split_2016_from_Warangal
+Telangana,Jayashankar Bhupalapally,Telangana,Warangal,split_2016_from_Warangal
+Telangana,Jogulamba Gadwal,Telangana,Mahbubnagar,split_2016_from_Mahbubnagar
+Telangana,Kamareddy,Telangana,Nizamabad,split_2016_from_Nizamabad
+Telangana,Karimnagar,Telangana,Karimnagar,unchanged
+Telangana,Khammam,Telangana,Khammam,unchanged
+Telangana,Kumuram Bheem Asifabad,Telangana,Adilabad,split_2016_from_Adilabad
+Telangana,Mahabubabad,Telangana,Warangal,split_2016_from_Warangal
+Telangana,Mahabubnagar,Telangana,Mahbubnagar,renamed_spelling
+Telangana,Mancherial,Telangana,Adilabad,split_2016_from_Adilabad
+Telangana,Medak,Telangana,Medak,unchanged
+Telangana,Medchal Malkajgiri,Telangana,Rangareddi,split_2016_from_Rangareddi
+Telangana,Mulugu,Telangana,Warangal,split_2019_from_Warangal
+Telangana,Nagarkurnool,Telangana,Mahbubnagar,split_2016_from_Mahbubnagar
+Telangana,Nalgonda,Telangana,Nalgonda,unchanged
+Telangana,Narayanpet,Telangana,Mahbubnagar,split_2019_from_Mahbubnagar
+Telangana,Nirmal,Telangana,Adilabad,split_2016_from_Adilabad
+Telangana,Nizamabad,Telangana,Nizamabad,unchanged
+Telangana,Peddapalli,Telangana,Karimnagar,split_2016_from_Karimnagar
+Telangana,Rajanna Sircilla,Telangana,Karimnagar,split_2016_from_Karimnagar
+Telangana,Ranga Reddy,Telangana,Rangareddi,renamed_spelling
+Telangana,Sangareddy,Telangana,Medak,split_2016_from_Medak
+Telangana,Siddipet,Telangana,Medak,split_2016_from_Medak
+Telangana,Suryapet,Telangana,Nalgonda,split_2016_from_Nalgonda
+Telangana,Vikarabad,Telangana,Rangareddi,split_2016_from_Rangareddi
+Telangana,Wanaparthy,Telangana,Mahbubnagar,split_2016_from_Mahbubnagar
+Telangana,Warangal,Telangana,Warangal,unchanged
+Telangana,Yadadri Bhuvanagiri,Telangana,Nalgonda,split_2016_from_Nalgonda

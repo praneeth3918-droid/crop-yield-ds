@@ -1,0 +1,300 @@
+{
+  "model_version": "xgb-sowing-v1.0.0",
+  "trained_at": "2026-12-31",
+  "dataset": {
+    "rows_total": 11082,
+    "states": [
+      "Andhra Pradesh",
+      "Karnataka",
+      "Maharashtra",
+      "Telangana"
+    ],
+    "n_districts": 82,
+    "crops": [
+      "Cotton",
+      "Maize",
+      "Rice"
+    ],
+    "seasons": [
+      "Kharif",
+      "Rabi",
+      "Summer"
+    ],
+    "year_min": 1998,
+    "year_max": 2025,
+    "target_unit": "metric tonnes / hectare (cotton lint = 170-kg bale \u00d7 0.170)"
+  },
+  "splits": {
+    "train": {
+      "years": "1998-2016",
+      "rows": 7463,
+      "weather": "observed"
+    },
+    "validation": {
+      "years": "2017-2019",
+      "rows": 1222,
+      "weather": "observed (early stopping)"
+    },
+    "calibration": {
+      "years": "2020-2022",
+      "rows": 1273,
+      "weather": "sowing-time prior-year mean"
+    },
+    "test": {
+      "years": "2023-2025",
+      "rows": 1124,
+      "weather": "sowing-time prior-year mean (primary) + observed (upper bound)"
+    }
+  },
+  "hyperparameters": {
+    "objective": "reg:squarederror",
+    "eval_metric": "rmse",
+    "learning_rate": 0.035,
+    "max_depth": 5,
+    "min_child_weight": 8,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "reg_alpha": 0.2,
+    "reg_lambda": 2.0,
+    "max_cat_to_onehot": 6,
+    "tree_method": "hist",
+    "seed": 42,
+    "nthread": 4,
+    "best_iteration": 303
+  },
+  "validation": {
+    "xgb_observed": {
+      "n": 1222,
+      "mae": 0.5145,
+      "rmse": 0.8038,
+      "r2": 0.7959
+    },
+    "xgb_sowing": {
+      "n": 1222,
+      "mae": 0.5335,
+      "rmse": 0.8284,
+      "r2": 0.7833
+    }
+  },
+  "calibration": {
+    "xgb_sowing": {
+      "n": 1273,
+      "mae": 0.4608,
+      "rmse": 0.7095,
+      "r2": 0.8378
+    },
+    "baseline_hist_avg": {
+      "n": 1273,
+      "mae": 0.5668,
+      "rmse": 0.8457,
+      "r2": 0.7695
+    }
+  },
+  "test": {
+    "xgb_sowing_primary": {
+      "n": 1124,
+      "mae": 0.4785,
+      "rmse": 0.727,
+      "r2": 0.8298
+    },
+    "xgb_observed_upper_bound": {
+      "n": 1124,
+      "mae": 0.4626,
+      "rmse": 0.7077,
+      "r2": 0.8387
+    },
+    "baseline_hist_avg": {
+      "n": 1124,
+      "mae": 0.5952,
+      "rmse": 0.8585,
+      "r2": 0.7626
+    },
+    "beats_baseline_rmse": true,
+    "beats_baseline_mae": true,
+    "beats_baseline_r2": true,
+    "by_crop": {
+      "Cotton": {
+        "xgb_sowing": {
+          "n": 226,
+          "mae": 0.1137,
+          "rmse": 0.1527,
+          "r2": 0.1556
+        },
+        "xgb_observed_upper_bound": {
+          "n": 226,
+          "mae": 0.111,
+          "rmse": 0.1487,
+          "r2": 0.199
+        },
+        "baseline_hist_avg": {
+          "n": 226,
+          "mae": 0.1283,
+          "rmse": 0.163,
+          "r2": 0.0375
+        },
+        "beats_baseline_rmse": true,
+        "beats_baseline_mae": true
+      },
+      "Maize": {
+        "xgb_sowing": {
+          "n": 524,
+          "mae": 0.7029,
+          "rmse": 0.9708,
+          "r2": 0.7163
+        },
+        "xgb_observed_upper_bound": {
+          "n": 524,
+          "mae": 0.6777,
+          "rmse": 0.9438,
+          "r2": 0.7319
+        },
+        "baseline_hist_avg": {
+          "n": 524,
+          "mae": 0.8431,
+          "rmse": 1.13,
+          "r2": 0.6156
+        },
+        "beats_baseline_rmse": true,
+        "beats_baseline_mae": true
+      },
+      "Rice": {
+        "xgb_sowing": {
+          "n": 374,
+          "mae": 0.3844,
+          "rmse": 0.504,
+          "r2": 0.6381
+        },
+        "xgb_observed_upper_bound": {
+          "n": 374,
+          "mae": 0.3738,
+          "rmse": 0.4937,
+          "r2": 0.6528
+        },
+        "baseline_hist_avg": {
+          "n": 374,
+          "mae": 0.5299,
+          "rmse": 0.6404,
+          "r2": 0.4158
+        },
+        "beats_baseline_rmse": true,
+        "beats_baseline_mae": true
+      }
+    }
+  },
+  "conformal": {
+    "nominal_coverage": 0.9,
+    "overall_coverage": 0.8746,
+    "overall_mean_width_t_ha": 1.995,
+    "overall_median_width_t_ha": 1.4638,
+    "global_q_90": 1.1027,
+    "by_crop": {
+      "Cotton": {
+        "n": 226,
+        "q_90": 0.2499,
+        "coverage": 0.8982,
+        "mean_width_t_ha": 0.4908,
+        "median_width_t_ha": 0.4999
+      },
+      "Maize": {
+        "n": 524,
+        "q_90": 1.5352,
+        "coverage": 0.8798,
+        "mean_width_t_ha": 3.0256,
+        "median_width_t_ha": 3.0704
+      },
+      "Rice": {
+        "n": 374,
+        "q_90": 0.7319,
+        "coverage": 0.8529,
+        "mean_width_t_ha": 1.46,
+        "median_width_t_ha": 1.4638
+      }
+    }
+  },
+  "shap_verification": {
+    "method": "XGBoost native pred_contribs (exact TreeSHAP)",
+    "max_diff_vs_shap_lib": 0.04171604,
+    "max_additivity_error": 4.77e-06
+  },
+  "feature_importance_gain": [
+    {
+      "feature": "prev_all_avg_yield",
+      "label": "Historical Avg Yield (t/ha)",
+      "gain_share": 0.3522
+    },
+    {
+      "feature": "prev_5yr_avg_yield",
+      "label": "Prior 5-Yr Avg Yield (t/ha)",
+      "gain_share": 0.2598
+    },
+    {
+      "feature": "prev_3yr_avg_yield",
+      "label": "Prior 3-Yr Avg Yield (t/ha)",
+      "gain_share": 0.1379
+    },
+    {
+      "feature": "prev_year_yield",
+      "label": "Prior-Year Yield (t/ha)",
+      "gain_share": 0.0565
+    },
+    {
+      "feature": "state",
+      "label": "State",
+      "gain_share": 0.0224
+    },
+    {
+      "feature": "soil_clay_pct",
+      "label": "Soil Clay (%)",
+      "gain_share": 0.019
+    },
+    {
+      "feature": "crop",
+      "label": "Crop",
+      "gain_share": 0.0153
+    },
+    {
+      "feature": "district",
+      "label": "District",
+      "gain_share": 0.0102
+    },
+    {
+      "feature": "soil_sand_pct",
+      "label": "Soil Sand (%)",
+      "gain_share": 0.009
+    },
+    {
+      "feature": "season",
+      "label": "Season",
+      "gain_share": 0.0076
+    },
+    {
+      "feature": "longitude",
+      "label": "Longitude",
+      "gain_share": 0.0075
+    },
+    {
+      "feature": "gdd_c_days",
+      "label": "Growing Degree Days (\u00b0C\u00b7d)",
+      "gain_share": 0.0062
+    },
+    {
+      "feature": "latitude",
+      "label": "Latitude",
+      "gain_share": 0.006
+    },
+    {
+      "feature": "soil_awc_mm_m",
+      "label": "Available Water Capacity (mm/m)",
+      "gain_share": 0.0056
+    },
+    {
+      "feature": "rainfall_mm",
+      "label": "Seasonal Rainfall (mm)",
+      "gain_share": 0.0056
+    }
+  ],
+  "artifact_sizes_bytes": {
+    "model_json": 1388042,
+    "model_joblib": 1296120
+  }
+}

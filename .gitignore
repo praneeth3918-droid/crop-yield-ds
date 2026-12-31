@@ -1,0 +1,27 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Node / frontend build
+node_modules/
+dist/
+.vite/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Raw/temporary data & Colab bundles
+data/raw/
+colab_download.zip
+raw_weather_soil.zip
+
+# Design references & IDE
+.references/
+.DS_Store
+Thumbs.db
+*.log
+.vercel/

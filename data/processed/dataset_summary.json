@@ -1,0 +1,121 @@
+{
+  "build_date": "2026-12-31",
+  "cleaning_stats": {
+    "raw_all_india_rows": 451446,
+    "five_states_all_crops_rows": 90664,
+    "five_states_3crops_rows": 13120,
+    "dropped_partial_2026": 36,
+    "dropped_autumn_season": 7,
+    "remapped_whole_year_cotton_to_kharif": 124,
+    "dropped_urban_districts": 8,
+    "dropped_missing_production": 14,
+    "dropped_zero_or_negative_area_or_prod": 285,
+    "post_aggregation_rows": 11297,
+    "dropped_area_lt_10ha": 191,
+    "dropped_implausible_yield_outliers": 24,
+    "final_yield_rows": 11082
+  },
+  "rows": 11082,
+  "columns": [
+    "state",
+    "district",
+    "crop",
+    "season",
+    "year",
+    "crop_year",
+    "area_ha",
+    "production_tonnes",
+    "n_raw_districts_merged",
+    "yield_t_ha",
+    "season_start",
+    "season_end",
+    "season_days",
+    "weather_missing_days",
+    "temp_mean_c",
+    "temp_max_mean_c",
+    "temp_min_mean_c",
+    "temp_max_abs_c",
+    "temp_min_abs_c",
+    "rainfall_mm",
+    "rainy_days",
+    "max_daily_rain_mm",
+    "humidity_mean_pct",
+    "solar_mean_mj_m2_day",
+    "wind_mean_ms",
+    "gdd_c_days",
+    "pre_sowing_rain_30d_mm",
+    "latitude",
+    "longitude",
+    "soil_pixel_count",
+    "soil_ph",
+    "soil_nitrogen_g_kg",
+    "soil_clay_pct",
+    "soil_sand_pct",
+    "soil_silt_pct",
+    "soil_fc_pct",
+    "soil_wp_pct",
+    "soil_awc_mm_m",
+    "soil_texture"
+  ],
+  "n_columns": 39,
+  "n_states": 4,
+  "states": [
+    "Andhra Pradesh",
+    "Karnataka",
+    "Maharashtra",
+    "Telangana"
+  ],
+  "n_districts": 82,
+  "year_min": 1998,
+  "year_max": 2025,
+  "crop_year_min": "1997-1998",
+  "crop_year_max": "2024-2025",
+  "rows_by_crop": {
+    "Maize": 5054,
+    "Rice": 3934,
+    "Cotton": 2094
+  },
+  "rows_by_season": {
+    "Kharif": 5949,
+    "Rabi": 3049,
+    "Summer": 2084
+  },
+  "rows_by_state": {
+    "Karnataka": 4349,
+    "Maharashtra": 3632,
+    "Andhra Pradesh": 1835,
+    "Telangana": 1266
+  },
+  "missing_values": {},
+  "yield_summary_t_ha": {
+    "Cotton": {
+      "count": 2094,
+      "min": 0.0262,
+      "median": 0.2943,
+      "mean": 0.3117,
+      "max": 1.02
+    },
+    "Maize": {
+      "count": 5054,
+      "min": 0.0013,
+      "median": 2.7347,
+      "mean": 2.9633,
+      "max": 13.7519
+    },
+    "Rice": {
+      "count": 3934,
+      "min": 0.0714,
+      "median": 2.6311,
+      "mean": 2.5396,
+      "max": 5.6983
+    }
+  },
+  "cotton_conversion": "170 kg lint bale -> metric tonnes (x 0.170)",
+  "cotton_lint_median_t_ha": 0.2943,
+  "soil_textures": {
+    "Clay Loam": 52,
+    "Clay": 25,
+    "Sandy Clay Loam": 5
+  },
+  "weather_missing_rows": 0
+}
