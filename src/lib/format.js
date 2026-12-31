@@ -16,6 +16,18 @@ export function formatNum(value, decimals = 2) {
   return nfMap.get(decimals).format(Number(value));
 }
 
+export function roundToStep(value, step = 0.1) {
+  if (value === null || value === undefined || value === '' || Number.isNaN(Number(value))) {
+    return '';
+  }
+  const s = Number(step);
+  if (!Number.isFinite(s) || s <= 0) return String(value);
+  const rounded = Math.round(Number(value) / s) * s;
+  const stepStr = String(s);
+  const decimals = stepStr.includes('.') ? stepStr.split('.')[1].length : 0;
+  return Number(rounded.toFixed(decimals)).toString();
+}
+
 export function formatDateTime(isoString) {
   if (!isoString) return '—';
   try {

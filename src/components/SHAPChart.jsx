@@ -51,6 +51,14 @@ export default function SHAPChart({ result, onGoForecast }) {
   const ex = result.explainability;
   const top = ex.contributions.slice(0, 12);
   const maxAbs = Math.max(0.05, ...top.map((d) => Math.abs(d.shap_value)));
+  const rawStep = (maxAbs * 1.05) / 2;
+  const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const norm = rawStep / mag;
+  const tickMult = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
+  const tickStep = tickMult * mag;
+  const axisBound = Number((tickStep * 2).toFixed(6));
+  const xTicks = [-2, -1, 0, 1, 2].map((i) => Number((i * tickStep).toFixed(6)));
+  const tickDecimals = tickStep < 0.01 ? 3 : 2;
 
   return (
     <div className="space-y-5">
@@ -94,8 +102,13 @@ export default function SHAPChart({ result, onGoForecast }) {
                 <CartesianGrid horizontal={false} stroke="var(--color-rule)" />
                 <XAxis
                   type="number"
-                  domain={[-maxAbs * 1.15, maxAbs * 1.15]}
-                  tickFormatter={(v) => `${v >= 0 ? '+' : ''}${Number(v).toFixed(2)}`}
+                  domain={[-axisBound, axisBound]}
+                  ticks={xTicks}
+                  tickFormatter={(v) => {
+                    const num = Number(v);
+                    if (Math.abs(num) < 1e-9) return '0';
+                    return `${num > 0 ? '+' : ''}${num.toFixed(tickDecimals)}`;
+                  }}
                   axisLine={{ stroke: 'var(--color-rule-strong)' }}
                   tickLine={false}
                 />

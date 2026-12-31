@@ -1,5 +1,5 @@
 import { RotateCcw, Save, Send } from 'lucide-react';
-import { STAGE_LABELS } from '../lib/format';
+import { STAGE_LABELS, roundToStep } from '../lib/format';
 
 function ProvenanceTag({ isEdited }) {
   return (
@@ -183,7 +183,9 @@ export default function ForecastForm({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               {WEATHER_FIELDS.map((f) => {
                 const isEdited = overrides[f.key] !== undefined && overrides[f.key] !== '';
-                const val = isEdited ? overrides[f.key] : (defaults?.weather?.[f.key] ?? '');
+                const val = isEdited
+                  ? overrides[f.key]
+                  : roundToStep(defaults?.weather?.[f.key], f.step);
                 return (
                   <div key={f.key} className="space-y-1">
                     <div className="flex items-center justify-between gap-1">
@@ -234,7 +236,9 @@ export default function ForecastForm({
               </div>
               {SOIL_NUM_FIELDS.map((f) => {
                 const isEdited = overrides[f.key] !== undefined && overrides[f.key] !== '';
-                const val = isEdited ? overrides[f.key] : (defaults?.soil?.[f.key] ?? '');
+                const val = isEdited
+                  ? overrides[f.key]
+                  : roundToStep(defaults?.soil?.[f.key], f.step);
                 return (
                   <div key={f.key} className="space-y-1">
                     <div className="flex items-center justify-between gap-1">

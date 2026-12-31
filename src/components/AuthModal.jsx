@@ -11,15 +11,24 @@ export default function AuthModal({ open, onClose, isSupabaseConfigured, onSucce
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
+  const resetForm = () => {
+    setMode('login');
+    setEmail('');
+    setPassword('');
+    setSubmitting(false);
+    setError('');
+    setNotice('');
+  };
+
   useEffect(() => {
     const dlg = dialogRef.current;
     if (!dlg) return;
     if (open && !dlg.open) {
-      setError('');
-      setNotice('');
+      resetForm();
       dlg.showModal();
     } else if (!open && dlg.open) {
       dlg.close();
+      resetForm();
     }
   }, [open]);
 

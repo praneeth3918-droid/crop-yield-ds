@@ -270,6 +270,7 @@ textarea:disabled {
 
 /* Dialog modal safe scroll */
 dialog {
+  margin: auto;
   background-color: var(--color-paper-2);
   color: var(--color-ink);
   border: 1px solid var(--color-rule-strong);
@@ -277,6 +278,8 @@ dialog {
   padding: 0;
   max-width: 440px;
   width: calc(100% - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   overscroll-behavior: contain;
 }
 dialog::backdrop {
